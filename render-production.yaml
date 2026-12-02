@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: spellmaster-live
+    runtime: static
+    branch: production
+    buildCommand: sh scripts/build-live-site.sh
+    staticPublishPath: ./public
+    domains:
+      - spellmaster.co.uk
+  - type: web
+    name: spellmaster-live-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: production
+    buildCommand: npm ci --omit=dev
+    startCommand: node scripts/migrate.js && npm start
+    healthCheckPath: /health
+    domains:
+      - api.spellmaster.co.uk
+    envVars:
+      - key: APP_ORIGIN
+        value: https://spellmaster.co.uk
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spellmaster-live-accounts
+          property: connectionString
+      - key: DATABASE_SSL
+        value: disable
+      - key: ACCOUNT_REGISTRATION_ENABLED
+        value: "false"
+      - key: OPENAI_API_KEY
+        sync: false
+databases:
+  - name: spellmaster-live-accounts
+    databaseName: spellmaster_accounts
+    plan: basic-256mb
+    region: frankfurt
+    diskSizeGB: 1
+    ipAllowList: []
