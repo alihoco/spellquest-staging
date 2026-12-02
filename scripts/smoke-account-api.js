@@ -15,7 +15,7 @@ async function main(){
   const accountIds=[];
   async function call(path,{method='GET',body,token}={}){
     const req=Readable.from(body===undefined?[]:[Buffer.from(JSON.stringify(body))]);
-    req.url=path;req.method=method;req.headers={origin:'https://spellquest-staging.onrender.com'};
+    req.url=path;req.method=method;req.headers={origin:process.env.APP_ORIGIN||'https://spellquest-staging.onrender.com'};
     if(token)req.headers.authorization='Bearer '+token;
     req.socket={remoteAddress:'127.0.0.1'};
     const res={status:0,body:'',writeHead(code){this.status=code;},end(chunk){this.body=chunk||'';}};
