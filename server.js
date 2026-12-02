@@ -3,7 +3,7 @@ const http=require('node:http');
 const crypto=require('node:crypto');
 const PORT=process.env.PORT||10000;
 const ACCOUNT_API=require('./account-api.js');
-const ORIGIN='https://spellquest-staging.onrender.com';
+const ORIGIN=process.env.APP_ORIGIN||'https://spellquest-staging.onrender.com';
 const WORDS=['ship','because','necessary'];
 const CLIPS={
  welcome:'Hello! Welcome to SpellQuest. Let us learn a word together.',
