@@ -16,7 +16,7 @@ async function main(){
   const client=await pool.connect();
   try{
     const database=await client.query('SELECT current_database() AS db');
-    if(database.rows[0]?.db!=='spellmaster_accounts')throw Error('Migration refused: expected dedicated spellmaster_accounts database');
+    if(database.rows[0]?.db!=='spellmaster_accounts_cnbd')throw Error('Migration refused: expected dedicated spellmaster_accounts_cnbd database');
     if(!registrationOpen){
       await client.query('BEGIN');
       await client.query(fs.readFileSync(path.join(__dirname,'../database/001_accounts.sql'),'utf8'));
