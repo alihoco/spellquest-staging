@@ -36,8 +36,8 @@ async function owns(accountId,learnerId){if(!/^[0-9a-f-]{36}$/i.test(learnerId||
 function publicAccount(a){return {id:a.id,username:a.username,kind:a.kind};}
 async function execute(req,res,path){if(!path.startsWith('/api/account/'))return false;
  const origin=req.headers.origin||'';
- const approved=new Set(['https://spellquest-staging.onrender.com',process.env.APP_ORIGIN].filter(Boolean));
- const headers={'Access-Control-Allow-Origin':approved.has(origin)?origin:'https://spellquest-staging.onrender.com','Vary':'Origin'};
+ const approved=new Set([process.env.APP_ORIGIN||'https://spellquest-staging.onrender.com']);
+ const headers={'Access-Control-Allow-Origin':approved.has(origin)?origin:(process.env.APP_ORIGIN||'https://spellquest-staging.onrender.com'),'Vary':'Origin'};
  if(req.method==='OPTIONS'){if(!approved.has(origin)){send(res,403,{error:'Origin not allowed'});return true;}res.writeHead(204,{...headers,'Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Max-Age':'600'});res.end();return true;}
  if(origin&&!approved.has(origin)){send(res,403,{error:'Origin not allowed'});return true;}
  if(!pool){send(res,503,{error:'Secure accounts are not yet activated on this service.'},headers);return true;}
