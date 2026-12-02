@@ -17,7 +17,7 @@ async function main(){
  const pool=new Pool({connectionString:process.env.DATABASE_URL,
   ssl:process.env.DATABASE_SSL==='disable'?false:{rejectUnauthorized:true},max:1});
  const ids=[];
- const origin='https://spellquest-staging.onrender.com';
+ const origin=process.env.APP_ORIGIN||'https://spellquest-staging.onrender.com';
  async function run(path,{method='GET',body,token}={}){
   const req=Readable.from(body===undefined?[]:[Buffer.from(JSON.stringify(body))]);
   req.url=path;req.method=method;req.headers={origin};if(token)req.headers.authorization='Bearer '+token;
