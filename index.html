@@ -11,34 +11,39 @@
 .guide p+p{margin-top:.65em}
 .guide-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-top:20px}
 .guide-actions .play-menu{margin:0}
-.guide-audio{border:1px solid #cfb2ee;border-radius:12px;background:#482f61;color:white;min-height:44px;padding:9px 16px;font-weight:800}
+.welcome-top{grid-column:1/-1;text-align:center}.welcome-top h1{margin-bottom:18px}.guide-audio{display:inline-grid;place-items:center;width:80px;height:80px;border:2px solid #fff1bc;border-radius:50%;background:linear-gradient(#ffe699,#f6bc47);color:#392250;box-shadow:0 4px 0 #a96d27;cursor:pointer}.guide-audio:focus-visible{outline:3px solid white;outline-offset:5px}.guide-audio::before{content:"";border-block:14px solid transparent;border-left:23px solid currentColor;margin-left:5px}.guide-audio[data-active]::before{width:24px;height:24px;background:currentColor;border:0;border-radius:4px;margin:0}@media(max-width:620px){.welcome-top{margin-bottom:22px}}
 @media(max-width:620px){.guide{display:block}.guide-art{float:right;width:85px;height:106px;margin:0 0 8px 12px}.guide-actions{clear:both}}
 </style></head><body>
 <div class="wrap">
 <header class="top"><a class="brand" href="/" aria-label="Spellmaster home"><img class="brand-art" src="/assets/spellmaster/spellmaster-logo-ornate.webp" width="1120" height="373" alt="Spellmaster" loading="eager" decoding="async"></a></header>
 <section class="hero guide" aria-label="Explorer welcome">
+<div class="welcome-top"><div class="eyebrow">Better Today Than Yesterday</div><h1 id="welcome-heading">Welcome to Spellmaster!</h1><button id="hear-guide" class="guide-audio" type="button" aria-label="Play explorer welcome" title="Play explorer welcome"></button></div>
 <img class="guide-art" src="/assets/spellmaster/explorer-painted.webp" alt="">
-<div><div class="eyebrow">Better Today Than Yesterday</div>
-<div id="welcome"><h1>Welcome to Spellmaster!</h1>
+<div><div id="welcome">
 <p>I’m your explorer guide. Let’s try a new way to learn spellings. Together, we’ll find what feels natural to you, so the next time you need a word, you’ll feel more confident spelling it.</p>
 <p>We’ll start with ten words to find out what feels easy and what feels tricky. Take your time. It’s okay to say “I’m not sure”. If part of a word trips you up, we can listen again, break it into smaller parts and practise the bit you need.</p>
-<p>I hope you enjoy your adventure. I’m here to help you become better today than you were yesterday.</p></div>
-<div class="guide-actions"><details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details><button id="hear-guide" class="guide-audio" type="button">Hear my welcome</button></div></div></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div><script src="/spellmaster-reader.js?v=3"></script>
+<p>Our aim is simple. Together, we’ll help you feel a little more confident with your spelling today than you did yesterday, one word at a time.</p></div>
+<div class="guide-actions"><details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details></div></div></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div><script src="/spellmaster-reader.js?v=3"></script>
 <script>
 const guideButton = document.getElementById('hear-guide');
+function setPlaying(active) {
+  guideButton.toggleAttribute('data-active', active);
+  guideButton.title = active ? 'Stop explorer welcome' : 'Play explorer welcome';
+  guideButton.setAttribute('aria-label', guideButton.title);
+}
 let welcomeRun = 0;
 guideButton.addEventListener('click', async () => {
   const run = ++welcomeRun;
-  if (guideButton.textContent === 'Stop listening') {
+  if (guideButton.hasAttribute('data-active')) {
     SpellmasterReader.stop();
-    guideButton.textContent = 'Hear my welcome';
+    setPlaying(false);
     return;
   }
-  guideButton.textContent = 'Stop listening';
+  setPlaying(true);
   try {
-    await SpellmasterReader.speak(document.getElementById('welcome').innerText);
+    await SpellmasterReader.speak(document.getElementById('welcome-heading').innerText + ' ' + document.getElementById('welcome').innerText);
   } finally {
-    if (run === welcomeRun) guideButton.textContent = 'Hear my welcome';
+    if (run === welcomeRun) setPlaying(false);
   }
 });
 </script></body></html>
