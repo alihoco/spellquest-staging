@@ -224,6 +224,19 @@ let narration=spellStorage.getItem('spellquest-audio-first')!=='off';
 let pace=spellStorage.getItem('spellquest-sound-pace')||'relaxed';
 let stage='welcome',idx=0,first=0,results=[],ticket=0,activePlayer=null,activePlaying=false,activeResolve=null;
 const cached=new Map();
+const missPlayers=new Map();
+function readyMiss(){
+ const key=voice==='cedar'?'cedar':'marin';
+ if(!missPlayers.has(key)){
+  const audio=new Audio();
+  audio.preload='auto';
+  audio.src='/assets/audio/gentle-miss-'+key+'.mp3';
+  audio.load();
+  missPlayers.set(key,audio);
+ }
+ return missPlayers.get(key);
+}
+if(narration)readyMiss();
 const makeUrl=clip=>{
  if(clip==='catalogue-word-en-different-v1')return Promise.resolve('/assets/audio/different-en-gb.mp3?v=friendly6');
  if(clip==='catalogue-word-en-water-v1')return Promise.resolve('/assets/audio/water-en-gb.mp3?v=friendly6');
@@ -270,15 +283,18 @@ async function speak(clip,t=ticket){
  window.SpellmasterReader?.stop();
  setStatus('🔊 Preparing your narrator…');
  try{
-  const url=await makeUrl(clip);if(t!==ticket)return false;
-  const player=new Audio(url);activePlayer=player;
+  const isMiss=clip==='spellmaster-gentle-miss-v1';
+  const player=isMiss?readyMiss():new Audio(await makeUrl(clip));
+  if(t!==ticket)return false;
+  if(isMiss)player.currentTime=0;
+  activePlayer=player;
   const ended=new Promise(resolve=>{
    const timer=setTimeout(()=>{player.pause();finishPlayback(false)},45000);
    function finishPlayback(ok){clearTimeout(timer);player.onended=null;player.onerror=null;if(activeResolve===finishPlayback)activeResolve=null;resolve(ok)}
    activeResolve=finishPlayback;player.onended=()=>finishPlayback(true);player.onerror=()=>finishPlayback(false);
   });
-  await player.play();activePlaying=true;
-  const ok=await ended;activePlaying=false;
+  await player.play();if(t!==ticket)return false;activePlaying=true;setStatus('');
+  const ok=await ended;if(t!==ticket)return false;activePlaying=false;
   if(t===ticket){activePlayer=null;setStatus(ok?'':'The voice stopped. Please replay this step.')}
   return t===ticket&&ok;
  }catch(e){
@@ -323,7 +339,7 @@ function soundVoice(){
  (narration?'🔊 Sound on':'🔇 Sound off')+'</button></div></div></details>'+
  '<span class="status" id="audio-status" role="status" aria-live="polite"></span>'
 }
-function voiceSet(){if($('voice'))$('voice').value=voice;if($('pace'))$('pace').value=pace}
+function voiceSet(){if(narration)readyMiss();if($('voice'))$('voice').value=voice;if($('pace'))$('pace').value=pace}
 function chooseVoice(v){stop();voice=v;sessionStorage.setItem('spellquest-ai-voice',v);cached.clear();if(narration)replay()}
 function choosePace(v){pace=v;spellStorage.setItem('spellquest-sound-pace',v)}
 function toggleAudio(){narration=!narration;spellStorage.setItem('spellquest-audio-first',narration?'on':'off');stop();if($('audio-toggle'))$('audio-toggle').textContent=narration?'🔊 Sound on':'🔇 Sound off';if(narration)replay()}
@@ -522,6 +538,9 @@ function review(){
 async function reviewAudio(announceMiss=false){
  stop();stage='review';const t=ticket,w=WORDS[idx],host=$('review-content');if(!host)return;
  host.innerHTML='<div class="note"><strong>'+w.word+'</strong><p>'+errorFeedbackForCurrent().text+'</p></div>';
+ const hint=errorFeedbackForCurrent();
+ window.SpellmasterReader?.prepare?.(hint.spoken||hint.text);
+ warm([wordAudioClip(w)]);
  if(announceMiss){await speak('spellmaster-gentle-miss-v1',t);if(t!==ticket)return}
  let ok=await speak(wordAudioClip(w),t);
  if(t!==ticket)return;
@@ -556,6 +575,7 @@ function shortReview(){
 }
 async function shortReviewAudio(announceMiss=false){
  stop();const t=ticket;const feedback=errorFeedbackForCurrent();
+ window.SpellmasterReader?.prepare?.(feedback.spoken||feedback.text);
  if(announceMiss){await speak('spellmaster-gentle-miss-v1',t);if(t!==ticket)return}
  const ok=await speakTeachingHint(feedback,t);
  if(t===ticket&&stage==='short-review')await introduceSplitterOnce(t);
@@ -1178,4 +1198,4 @@ if(window.SpellmasterAccount?.token()){
  });
 }else renderLanding();
 </script><script src="/spellmaster-library.js?v=5"></script>
-<script src="/accessibility-tools.js?v=2"></script><script src="/spellmaster-reader.js?v=3"></script></body></html>
+<script src="/accessibility-tools.js?v=2"></script><script src="/spellmaster-reader.js?v=4"></script></body></html>

@@ -57,6 +57,21 @@
    root.speechSynthesis.speak(utterance);
   });
  }
+ let prepared=null;
+ async function fetchSpeech(text,voice,signal){
+  const r=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice}),signal});
+  if(!r.ok)throw Error('Narrator is unavailable');
+  return r.blob();
+ }
+ function prepare(raw){
+  if(!raw)return;
+  const text=raw.replace(/[<>\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,650);
+  const voice=sessionStorage.getItem('spellquest-ai-voice')||'marin';
+  if(prepared?.text===text && prepared.voice===voice)return;
+  const item={text,voice};
+  prepared=item;
+  item.promise=fetchSpeech(text,voice,AbortSignal.timeout(18000)).catch(()=>{if(prepared===item)prepared=null;return null});
+ }
  async function speak(text,button){
   if(typeof text!=='string'||!text.trim())return false;
   stop();
@@ -65,9 +80,8 @@
   if(button){activeButton=button;button.setAttribute('aria-pressed','true');button.classList.add('speaking')}
   try{
    controller=new AbortController();
-   const r=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,650),voice}),signal:controller.signal});
-   if(!r.ok)throw Error('Narrator is unavailable');
-   const audioBlob=await r.blob();
+   const audioBlob=prepared?.voice===voice && prepared.text===text ? await prepared.promise : await fetchSpeech(text,voice,controller.signal);
+   if(!audioBlob)throw Error('Voice unavailable');
    if(n!==requestNo)return false;
    const url=URL.createObjectURL(audioBlob),audio=new Audio(url);player=audio;
    const completed=new Promise(resolve=>{
@@ -123,6 +137,6 @@
   const main=document.querySelector('main');
   if(main){let scheduled=false;new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;addIcons(main)})}).observe(main,{childList:true,subtree:true})}
  }
- root.SpellmasterReader={speak,stop,addIcons};
+ root.SpellmasterReader={speak,stop,addIcons,prepare};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
