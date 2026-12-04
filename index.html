@@ -4,12 +4,41 @@
 <meta name="description" content="Spellmaster is a voice-led spelling adventure for children and adults. Sign up for free and start your own spelling adventure.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/membership-welcome.css?v=3"><style>.play-menu{margin-top:1.5rem}.play-menu summary{display:inline-flex;cursor:pointer;list-style:none}.play-menu summary::-webkit-details-marker{display:none}.play-options{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;background:#fff8eb;width:fit-content;padding:.75rem;border-radius:1rem}.play-menu a:focus-visible,.play-menu summary:focus-visible{outline:3px solid #1785cb;outline-offset:3px}</style></head><body>
+<link rel="stylesheet" href="/membership-welcome.css?v=3"><style>.play-menu{margin-top:1.5rem}.play-menu summary{display:inline-flex;cursor:pointer;list-style:none}.play-menu summary::-webkit-details-marker{display:none}.play-options{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem;background:#fff8eb;width:fit-content;padding:.75rem;border-radius:1rem}.play-menu a:focus-visible,.play-menu summary:focus-visible{outline:3px solid #1785cb;outline-offset:3px}
+.guide{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);align-items:center;gap:clamp(16px,4vw,48px);padding:clamp(20px,4vw,44px);background:#281a3cee;border:1px solid #d5ad70;border-radius:24px;text-align:left}
+.guide-art{width:100%;max-height:330px;object-fit:contain;filter:drop-shadow(0 8px 10px #130e22)}
+.guide h1{font-size:clamp(32px,4vw,52px)}
+.guide p+p{margin-top:.65em}
+.guide-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-top:20px}
+.guide-actions .play-menu{margin:0}
+.guide-audio{border:1px solid #cfb2ee;border-radius:12px;background:#482f61;color:white;min-height:44px;padding:9px 16px;font-weight:800}
+@media(max-width:620px){.guide{display:block}.guide-art{float:right;width:85px;height:106px;margin:0 0 8px 12px}.guide-actions{clear:both}}
+</style></head><body>
 <div class="wrap">
 <header class="top"><a class="brand" href="/" aria-label="Spellmaster home"><img class="brand-art" src="/assets/spellmaster/spellmaster-logo-ornate.webp" width="1120" height="373" alt="Spellmaster" loading="eager" decoding="async"></a></header>
-<section class="hero">
-<div class="eyebrow">BETTER TODAY THAN YESTERDAY</div>
-<h1>Your spelling adventure begins here.</h1>
-<p>Meet your patient, voice-led teacher. Find the words that are right for you, practise in your own way, and see how far you've come — one little win at a time.</p>
-<div class="features"><span>🔊 Hear every word</span><span>✦ Your own learning journey</span><span>🎒 Avatar adventures</span><span>📈 Progress that matters</span></div>
-<details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div></body></html>
+<section class="hero guide" aria-label="Explorer welcome">
+<img class="guide-art" src="/assets/spellmaster/explorer-painted.webp" alt="">
+<div><div class="eyebrow">Better Today Than Yesterday</div>
+<div id="welcome"><h1>Welcome to Spellmaster!</h1>
+<p>I’m your explorer guide. We’ll start with ten words to find a comfortable place for you to begin. Take your time. It’s okay to say “I’m not sure”.</p>
+<p>You can hear a word again, practise it in smaller parts and come back to tricky words later. That gives you another chance to remember them.</p>
+<p>After your first ten words, you’ll make your own explorer. Ready to see where your spelling takes you? Choose Play now to join for free or sign in.</p></div>
+<div class="guide-actions"><details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details><button id="hear-guide" class="guide-audio" type="button">Hear my welcome</button></div></div></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div><script src="/spellmaster-reader.js?v=3"></script>
+<script>
+const guideButton = document.getElementById('hear-guide');
+let welcomeRun = 0;
+guideButton.addEventListener('click', async () => {
+  const run = ++welcomeRun;
+  if (guideButton.textContent === 'Stop listening') {
+    SpellmasterReader.stop();
+    guideButton.textContent = 'Hear my welcome';
+    return;
+  }
+  guideButton.textContent = 'Stop listening';
+  try {
+    await SpellmasterReader.speak(document.getElementById('welcome').innerText);
+  } finally {
+    if (run === welcomeRun) guideButton.textContent = 'Hear my welcome';
+  }
+});
+</script></body></html>
