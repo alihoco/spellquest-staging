@@ -14,7 +14,10 @@ const VALID_THEMES=new Set(['auto','wonder','explorer','adventure','focus']);
 const VALID_CHOICES=new Set(['selected','none','unsure','prefer_not_to_say','not_supplied']);
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra});res.end(JSON.stringify(body));}
 function inputError(message,status=400){const error=new Error(message);error.status=status;return error;}
-function username(s){s=String(s||'').trim().toLowerCase();if(!/^[a-z][a-z0-9_-]{3,29}$/.test(s))throw inputError('Choose a username of 4–30 letters, numbers, hyphens or underscores, starting with a letter.');return s;}
+function username(s){s=String(s||'').trim().toLowerCase();if(s.includes('@')){
+ if(s.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))throw inputError('Enter a valid email address.');
+ return s;
+}if(!/^[a-z][a-z0-9_-]{3,29}$/.test(s))throw inputError('Choose a username of 4–30 letters, numbers, hyphens or underscores, starting with a letter.');return s;}
 function password(s){if(typeof s!=='string'||s.length<12||Buffer.byteLength(s)>256)throw inputError('Use a password of at least 12 characters.');return s;}
 function hashPassword(secret){const salt=crypto.randomBytes(16).toString('hex');return 'scrypt$'+salt+'$'+crypto.scryptSync(secret,salt,64,{N:16384,r:8,p:1}).toString('hex');}
 function verifyPassword(secret,encoded){try{const [scheme,salt,expected]=encoded.split('$');if(scheme!=='scrypt'||!(/^[0-9a-f]{32}$/.test(salt))||!(/^[0-9a-f]{128}$/.test(expected)))return false;return crypto.timingSafeEqual(crypto.scryptSync(secret,salt,64,{N:16384,r:8,p:1}),Buffer.from(expected,'hex'));}catch{return false;}}
@@ -76,7 +79,7 @@ async function execute(req,res,path){if(!path.startsWith('/api/account/'))return
   if(path==='/api/account/login'&&req.method==='POST'){
    const b=await readBody(req);const name=username(b.username);if(typeof b.password!=='string'||b.password.length>256)throw inputError('Invalid sign-in details.',401);
    if(!SECURITY.allowAttempt('login:'+ip+':'+name,6))throw inputError('Too many sign-in attempts. Try again later.',429);
-   const found=await pool.query('SELECT id,username,kind,password_hash FROM accounts WHERE username=$1 AND disabled_at IS NULL',[name]);const valid=found.rowCount&&verifyPassword(b.password,found.rows[0].password_hash);if(!valid)throw inputError('Invalid username or password.',401);
+   const found=await pool.query('SELECT id,username,kind,password_hash FROM accounts WHERE username=$1 AND disabled_at IS NULL',[name]);const valid=found.rowCount&&verifyPassword(b.password,found.rows[0].password_hash);if(!valid)throw inputError('Invalid sign-in details.',401);
    const token=await session(pool,found.rows[0].id);send(res,200,{account:publicAccount(found.rows[0]),token},headers);return true;
   }
   if(path==='/api/account/recover'&&req.method==='POST'){
@@ -88,7 +91,7 @@ async function execute(req,res,path){if(!path.startsWith('/api/account/'))return
    try{
     await c.query('BEGIN');
     const q=await c.query('SELECT a.id,r.code_hash FROM accounts a JOIN recovery_codes r ON r.account_id=a.id WHERE a.username=$1 AND a.disabled_at IS NULL FOR UPDATE OF r',[name]);
-    if(!q.rowCount||!SECURITY.safeCompareHex(SECURITY.safeHash(code),q.rows[0].code_hash))throw inputError('Invalid username or recovery code.',401);
+    if(!q.rowCount||!SECURITY.safeCompareHex(SECURITY.safeHash(code),q.rows[0].code_hash))throw inputError('Check the email address or username and recovery code.',401);
     const newCode=SECURITY.recoveryCode();
     await c.query('UPDATE accounts SET password_hash=$2 WHERE id=$1',[q.rows[0].id,hashPassword(newPassword)]);
     await c.query('DELETE FROM sessions WHERE account_id=$1',[q.rows[0].id]);
