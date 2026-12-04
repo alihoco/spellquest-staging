@@ -17,13 +17,13 @@
 <div class="wrap">
 <header class="top"><a class="brand" href="/" aria-label="Spellmaster home"><img class="brand-art" src="/assets/spellmaster/spellmaster-logo-ornate.webp" width="1120" height="373" alt="Spellmaster" loading="eager" decoding="async"></a></header>
 <section class="hero guide" aria-label="Explorer welcome">
-<div class="welcome-top"><div class="eyebrow">Better Today Than Yesterday</div><h1 id="welcome-heading">Welcome to Spellmaster!</h1><button id="hear-guide" class="guide-audio" type="button" aria-label="Play explorer welcome" title="Play explorer welcome"></button></div>
+<div class="welcome-top"><div class="eyebrow">Better Today Than Yesterday</div><h1 id="welcome-heading">Welcome to Spellmaster!</h1><audio id="welcome-recording" src="/assets/spellmaster/explorer-welcome-272d3f23.mp3" preload="auto"></audio><button id="hear-guide" class="guide-audio" type="button" aria-label="Play explorer welcome" title="Play explorer welcome"></button></div>
 <img class="guide-art" src="/assets/spellmaster/explorer-painted.webp" alt="">
 <div><div id="welcome">
 <p>I’m your explorer guide. Let’s try a new way to learn spellings. Together, we’ll find what feels natural to you, so the next time you need a word, you’ll feel more confident spelling it.</p>
 <p>We’ll start with ten words to find out what feels easy and what feels tricky. Take your time. It’s okay to say “I’m not sure”. If part of a word trips you up, we can listen again, break it into smaller parts and practise the bit you need.</p>
 <p>Our aim is simple. Together, we’ll help you feel a little more confident with your spelling today than you did yesterday, one word at a time.</p></div>
-<div class="guide-actions"><details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details></div></div></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div><script src="/spellmaster-reader.js?v=3"></script>
+<div class="guide-actions"><details class="play-menu"><summary class="btn gold">Play now</summary><div class="play-options"><a class="btn gold" href="/signup.html">Sign up for free</a><a class="btn outline" href="/my-account.html">Sign in</a></div></details></div></div></section><footer class="footer">Spellmaster · Better today than yesterday.</footer></div>
 <script>
 const guideButton = document.getElementById('hear-guide');
 function setPlaying(active) {
@@ -31,19 +31,18 @@ function setPlaying(active) {
   guideButton.title = active ? 'Stop explorer welcome' : 'Play explorer welcome';
   guideButton.setAttribute('aria-label', guideButton.title);
 }
-let welcomeRun = 0;
-guideButton.addEventListener('click', async () => {
-  const run = ++welcomeRun;
-  if (guideButton.hasAttribute('data-active')) {
-    SpellmasterReader.stop();
-    setPlaying(false);
+const recording = document.getElementById('welcome-recording');
+guideButton.addEventListener('click', () => {
+  if (!recording.paused) {
+    recording.pause();
+    recording.currentTime = 0;
     return;
   }
-  setPlaying(true);
-  try {
-    await SpellmasterReader.speak(document.getElementById('welcome-heading').innerText + ' ' + document.getElementById('welcome').innerText);
-  } finally {
-    if (run === welcomeRun) setPlaying(false);
-  }
+  if (recording.error) recording.load();
+  recording.play().catch(() => setPlaying(false));
 });
+recording.addEventListener('play', () => setPlaying(true));
+recording.addEventListener('pause', () => setPlaying(false));
+recording.addEventListener('ended', () => setPlaying(false));
+recording.addEventListener('error', () => setPlaying(false));
 </script></body></html>
